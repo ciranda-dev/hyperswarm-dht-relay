@@ -1,5 +1,7 @@
 # Hyperswarm Relay
 
+Ciranda's maintained fork of [holepunchto/hyperswarm-dht-relay](https://github.com/holepunchto/hyperswarm-dht-relay), which Holepunch archived on 2026-10-15, published as `@ciranda/dht-relay`. It adds what a relayed client with no custody needs: it drops the keep-alives of its peers, leaves no unhandled rejection when its stream fails to open, gives its streams a round trip time, and reads as destroyed only once it is. The wire protocol is unchanged, so it talks to `@hyperswarm/dht-relay` relays and clients.
+
 > :test_tube: This project is still experimental. **Do not use it in production**.
 
 Relaying the Hyperswarm DHT over framed streams to bring decentralized networking to everyone.
@@ -7,7 +9,7 @@ Relaying the Hyperswarm DHT over framed streams to bring decentralized networkin
 ## Installation
 
 ```sh
-npm install @hyperswarm/dht-relay
+npm install @ciranda/dht-relay
 ```
 
 ## Usage
@@ -16,7 +18,7 @@ On the relaying side:
 
 ```js
 import DHT from 'hyperdht'
-import { relay } from '@hyperswarm/dht-relay'
+import { relay } from '@ciranda/dht-relay'
 
 relay(new DHT(), stream)
 ```
@@ -24,7 +26,7 @@ relay(new DHT(), stream)
 On the relayed side:
 
 ```js
-import DHT from '@hyperswarm/dht-relay'
+import DHT from '@ciranda/dht-relay'
 
 const dht = new DHT(stream)
 ```
@@ -46,8 +48,8 @@ On the relaying side:
 import net from 'net'
 
 import DHT from 'hyperdht'
-import { relay } from '@hyperswarm/dht-relay'
-import Stream from '@hyperswarm/dht-relay/tcp'
+import { relay } from '@ciranda/dht-relay'
+import Stream from '@ciranda/dht-relay/tcp'
 
 const dht = new DHT()
 const server = net.createServer().listen(8080)
@@ -62,8 +64,8 @@ On the relayed side:
 ```js
 import net from 'net'
 
-import DHT from '@hyperswarm/dht-relay'
-import Stream from '@hyperswarm/dht-relay/tcp'
+import DHT from '@ciranda/dht-relay'
+import Stream from '@ciranda/dht-relay/tcp'
 
 const socket = net.connect(8080)
 const dht = new DHT(new Stream(true, socket))
@@ -81,8 +83,8 @@ On the relaying side:
 import { WebSocketServer } from 'ws'
 
 import DHT from 'hyperdht'
-import { relay } from '@hyperswarm/dht-relay'
-import Stream from '@hyperswarm/dht-relay/ws'
+import { relay } from '@ciranda/dht-relay'
+import Stream from '@ciranda/dht-relay/ws'
 
 const dht = new DHT()
 const server = new WebSocketServer({ port: 8080 })
@@ -95,8 +97,8 @@ server.on('connection', (socket) => {
 On the relayed side:
 
 ```js
-import DHT from '@hyperswarm/dht-relay'
-import Stream from '@hyperswarm/dht-relay/ws'
+import DHT from '@ciranda/dht-relay'
+import Stream from '@ciranda/dht-relay/ws'
 
 const socket = new WebSocket('ws://localhost:8080')
 const dht = new DHT(new Stream(true, socket))
@@ -108,7 +110,7 @@ const dht = new DHT(new Stream(true, socket))
 You can start a DHT relay in the command line:
 
 ```sh
-npm install -g @hyperswarm/dht-relay
+npm install -g @ciranda/dht-relay
 ```
 
 Run a DHT relay server:
