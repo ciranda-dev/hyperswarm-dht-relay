@@ -1,6 +1,6 @@
 # Hyperswarm Relay
 
-Ciranda's maintained fork of [holepunchto/hyperswarm-dht-relay](https://github.com/holepunchto/hyperswarm-dht-relay), which Holepunch archived on 2026-10-15, published as `@ciranda/dht-relay`. It adds what a relayed client with no custody needs: it drops the keep-alives of its peers, leaves no unhandled rejection when its stream fails to open, gives its streams a round trip time, and reads as destroyed only once it is. The wire protocol is unchanged, so it talks to `@hyperswarm/dht-relay` relays and clients.
+Ciranda's maintained fork of [holepunchto/hyperswarm-dht-relay](https://github.com/holepunchto/hyperswarm-dht-relay), which Holepunch archived on 2026-10-15, published as `@ciranda/dht-relay`. It adds what a relayed client with no custody needs: it drops the keep-alives of its peers, leaves no unhandled rejection when its stream fails to open, gives its streams a round trip time, reads as destroyed only once it is, and ignores a Noise reply that comes after its handshake completed (a retried request brings one) instead of throwing. The wire protocol is unchanged, so it talks to `@hyperswarm/dht-relay` relays and clients.
 
 > :test_tube: This project is still experimental. **Do not use it in production**.
 
