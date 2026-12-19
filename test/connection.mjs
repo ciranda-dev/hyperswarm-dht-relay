@@ -155,3 +155,106 @@ test('destroyed only once destroyed', (t) =>
     t.ok(relayed.destroyed, 'after')
   }))
 )
+
+test('relayed connection error', (t) =>
+  withDHT((a) => withMatrix({ custodial: [true, false], opened: [false, true] }, (options) => {
+    let remote = null
+
+    const dht = {
+      connect (...args) {
+        remote = a.connect(...args)
+        if (!options.opened) setImmediate(() => remote.destroy(new Error('connection timed out')))
+        return remote
+      }
+    }
+
+    return withRelay(dht, (withDHT) => withDHT({ custodial: options.custodial }, async (b) => {
+      t.comment(`custodial = ${options.custodial}, opened = ${options.opened}`)
+
+      const error = t.test('error')
+      error.plan(1)
+
+      const server = a.createServer((socket) => socket.on('error', () => {}))
+      await server.listen()
+
+      const socket = b.connect(server.publicKey)
+
+      socket.once('error', (err) => error.is(err.message, 'connection timed out'))
+
+      if (options.opened) {
+        socket.once('open', () => remote.destroy(new Error('connection timed out')))
+      }
+
+      await error.then(() => server.close())
+    }))
+  }))
+)
+
+test('connection destroyed before it opens', (t) =>
+  withDHT((a) => withMatrix({ custodial: [true, false] }, (options) => {
+    const closed = t.test('closed')
+    closed.plan(1)
+
+    const dht = {
+      connect (...args) {
+        return a.connect(...args)
+          .once('open', () => closed.fail('opened on the relay'))
+          .once('close', () => closed.pass('closed on the relay'))
+      }
+    }
+
+    return withRelay(dht, (withDHT) => withDHT(options, async (b) => {
+      t.comment(`custodial = ${options.custodial}`)
+
+      const server = a.createServer((socket) => socket.on('error', () => {}))
+      await server.listen()
+
+      b.connect(server.publicKey).destroy()
+
+      await closed.then(() => server.close())
+    }))
+  }))
+)
+
+test('connection closes with the relayed node', (t) =>
+  withDHT((a) => withRelay(a, (withDHT) => withMatrix({ custodial: [true, false] }, async (options) => {
+    t.comment(`custodial = ${options.custodial}`)
+
+    const server = a.createServer((socket) => socket.on('error', () => {}))
+    await server.listen()
+
+    let closed = null
+
+    await withDHT(options, async (b) => {
+      const socket = b.connect(server.publicKey).on('error', () => {})
+      closed = new Promise((resolve) => socket.once('close', resolve))
+    })
+
+    await closed
+    t.pass('closed')
+
+    await server.close()
+  })))
+)
+
+test('closed connections and lookups leave no listener on the relay stream', (t) =>
+  withDHT((a) => withRelay(a, (withDHT) => withMatrix({ custodial: [true, false] }, (options) => withDHT(options, async (b, stream) => {
+    t.comment(`custodial = ${options.custodial}`)
+
+    const server = a.createServer((socket) => socket.resume().end())
+    await server.listen()
+
+    const listeners = stream.listenerCount('close')
+
+    const socket = b.connect(server.publicKey)
+    socket.resume().end()
+    await new Promise((resolve) => socket.once('close', resolve))
+
+    await b.lookup(server.publicKey).resume().finished()
+    await new Promise((resolve) => setImmediate(resolve))
+
+    t.is(stream.listenerCount('close'), listeners)
+
+    await server.close()
+  }))))
+)
