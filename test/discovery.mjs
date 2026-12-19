@@ -72,3 +72,16 @@ test.skip('unannounce', (t) =>
     r.pass('no results')
   }))))
 )
+
+test('lookup destroyed with an error', (t) =>
+  withDHT((a) => withRelay(a, (withDHT) => withDHT(async (b) => {
+    const query = b.lookup(Buffer.alloc(32, 'topic'))
+    query.on('error', () => {})
+    query.destroy(new Error('Lookup failed'))
+
+    await new Promise((resolve) => query.once('close', resolve))
+    await new Promise((resolve) => setImmediate(resolve))
+
+    t.pass('no unhandled rejection')
+  })))
+)

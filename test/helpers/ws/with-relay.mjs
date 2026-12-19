@@ -22,11 +22,13 @@ export async function withRelay (dht, cb) {
 
     const socket = new WebSocket(`ws://localhost:${server.address().port}`)
 
-    const dht = new DHT(new Stream(true, socket), options)
+    const stream = new Stream(true, socket)
+
+    const dht = new DHT(stream, options)
     await dht.ready()
 
     try {
-      await cb(dht)
+      await cb(dht, stream)
     } finally {
       await dht.destroy()
     }
