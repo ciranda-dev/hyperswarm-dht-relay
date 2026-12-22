@@ -1,6 +1,6 @@
 # Hyperswarm Relay
 
-Ciranda's maintained fork of [holepunchto/hyperswarm-dht-relay](https://github.com/holepunchto/hyperswarm-dht-relay), which Holepunch archived on 2026-10-15, published as `@ciranda/dht-relay`. It adds what a relayed client with no custody needs: it drops the keep-alives of its peers, leaves no unhandled rejection when its stream fails to open, gives its streams a round trip time, reads as destroyed only once it is, and ignores a Noise reply that comes after its handshake completed (a retried request brings one) instead of throwing. The wire protocol is unchanged, so it talks to `@hyperswarm/dht-relay` relays and clients.
+Ciranda's maintained fork of [holepunchto/hyperswarm-dht-relay](https://github.com/holepunchto/hyperswarm-dht-relay), which Holepunch archived on 2026-10-15, published as `@ciranda/dht-relay`. It adds what a relayed client with no custody needs: it drops the keep-alives of its peers, leaves no unhandled rejection when its stream fails to open, gives its streams a round trip time, reads as destroyed only once it is, ignores a Noise reply that comes after its handshake completed (a retried request brings one) instead of throwing, and lets Hyperswarm suspend and resume it. The wire protocol is unchanged, so it talks to `@hyperswarm/dht-relay` relays and clients.
 
 > :test_tube: This project is still experimental. **Do not use it in production**.
 
@@ -30,6 +30,8 @@ import DHT from '@ciranda/dht-relay'
 
 const dht = new DHT(stream)
 ```
+
+By default a relayed node is custodial: it sends its secret keys to the relay, which makes the connections and announces for it. With `new DHT(stream, { custodial: false })` the keys never leave it, the Noise handshakes and the connections' encryption run here, and the relay forwards only ciphertext: what a client of a relay it doesn't run wants. It connects to peers but doesn't accept connections yet.
 
 From here, the API matches that of the Hyperswarm DHT: <https://github.com/holepunchto/hyperdht#api>
 
