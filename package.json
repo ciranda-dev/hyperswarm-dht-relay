@@ -39,6 +39,7 @@
     "events": "^3.3.0",
     "graceful-goodbye": "^1.2.1",
     "hyperdht": "^6.6.0",
+    "noise-curve-ed": "^2.0.0",
     "noise-handshake": "^4.2.0",
     "protomux": "^3.1.1",
     "safety-catch": "^1.0.1",
